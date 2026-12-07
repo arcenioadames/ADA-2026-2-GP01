@@ -1,0 +1,9 @@
+# Calibracion del costo del oraculo REAL (Colab T4, Qwen3-1.7B, temperatura 0.0, semilla 1).
+# Misma configuracion, tramos de instancias distintos (sin cache). Salida transcrita de Colab.
+#
+# Hallazgo: el costo va por LOTE de 16 instancias (lote=16), no por instancia.
+  1 instancias:   20.4 s  (20.43 s/instancia)  precision=0.00
+ 16 instancias:   25.1 s  (1.57 s/instancia)  precision=0.00
+ 32 instancias:   65.8 s  (2.05 s/instancia)  precision=0.03
+ 51 instancias:   90.2 s  (1.77 s/instancia)  precision=0.04
+# Otra medicion: 10 instancias -> 23.28 s

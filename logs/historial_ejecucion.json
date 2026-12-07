@@ -1,0 +1,79 @@
+[
+ {
+  "alg": "coordenadas",
+  "config": [
+   7,
+   0,
+   4,
+   5,
+   3
+  ],
+  "consultas": 1152,
+  "minutos": 17.8,
+  "pasadas": 1,
+  "aciertos_muestra": 4
+ },
+ {
+  "alg": "recocido",
+  "config": [
+   4,
+   7,
+   3,
+   7,
+   6
+  ],
+  "consultas": 640,
+  "minutos": 40.7,
+  "aciertos_muestra": 4
+ },
+ {
+  "alg": "eliminacion_sucesiva",
+  "config": [
+   4,
+   0,
+   4,
+   5,
+   3
+  ],
+  "consultas": 384,
+  "minutos": 44.9,
+  "formula": 384
+ },
+ {
+  "alg": "uniforme",
+  "config": [
+   4,
+   0,
+   4,
+   5,
+   3
+  ],
+  "consultas": 384,
+  "minutos": 49.4
+ },
+ {
+  "alg": "ucb1",
+  "config": [
+   4,
+   0,
+   4,
+   5,
+   3
+  ],
+  "consultas": 384,
+  "minutos": 49.4
+ },
+ {
+  "alg": "eliminacion_sucesiva_temperatura",
+  "config": [
+   7,
+   0,
+   4,
+   3,
+   3
+  ],
+  "consultas": 384,
+  "minutos": 54.5,
+  "temperatura": 0.7
+ }
+]

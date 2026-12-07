@@ -1,0 +1,38 @@
+# Corrida REAL con el oraculo del curso (Qwen/Qwen3-1.7B, Colab T4 GPU, VRAM 3.44 GB)
+# Comando: correr_real.correr(oraculo, busqueda, perfil="rapido", grupo="G01", semana=11)
+# Datos: 450 instancias, 100 de busqueda (2.5 restr/inst), 87 de validacion (2.4 restr/inst), 263 descartadas
+# Semilla = 0. Salida transcrita de la consola de Colab.
+
+perfil 'rapido': estimacion ~1.4 h de GPU (peor caso, sin contar la cache)
+== Algoritmo 3: busqueda local por coordenadas ==
+  [ 17.8 min] coordenadas: (7, 0, 4, 5, 3)  consultas=1152 {'pasadas': 1, 'aciertos_muestra': 4}
+   finalista (7, 0, 4, 5, 3) 8/100
+GANADORA: {'rol': 7, 'estrategia': 0, 'formato': 4, 'estilo': 5, 'cierre': 3, 'temperatura': 0.0} (8/100 en busqueda)
+== Variante: recocido simulado (mismo numero de evaluaciones que se indica) ==
+  [ 40.7 min] recocido: (4, 7, 3, 7, 6)  consultas=640 {'aciertos_muestra': 4}
+== Subespacio: configuracion de coordenadas + vecinas (cambio de 1 ranura) ==
+  8 candidatas; presupuesto B = 384 consultas (formula de la elim. sucesiva)
+== Algoritmo 2: eliminacion sucesiva (n0 = 16) ==
+  [ 44.9 min] eliminacion_sucesiva: (4, 0, 4, 5, 3)  consultas=384 {'formula': 384}
+== Algoritmo 4: reparto uniforme ==
+  [ 49.4 min] uniforme: (4, 0, 4, 5, 3)  consultas=384 {}
+== Variante: UCB1 por bloques de 16 instancias ==
+  [ 49.4 min] ucb1: (4, 0, 4, 5, 3)  consultas=384 {}
+== Variante: temperatura {0.0, 0.3, 0.7} sobre la eliminacion sucesiva ==
+  [ 54.5 min] eliminacion_sucesiva_temperatura: (7, 0, 4, 3, 3)  consultas=384 {'temperatura': 0.7}
+== Eleccion final ==
+   finalista (7, 0, 4, 5, 3) 8/100
+   finalista (4, 7, 3, 7, 6) 10/100
+   finalista (4, 0, 4, 5, 3) 7/100
+GANADORA: {'rol': 4, 'estrategia': 7, 'formato': 3, 'estilo': 7, 'cierre': 6, 'temperatura': 0.0} (10/100 en busqueda)
+validacion: 16.7%  (30 inst)
+    4  last_word:last_word_sent
+    3  combination:repeat_prompt
+    2  keywords:no_adjacent_consecutive
+    2  punctuation:no_comma
+    2  letters:letter_counting
+    2  punctuation:punctuation_dot
+    1  first_word:first_word_sent
+    1  paragraphs:paragraphs2
+busqueda: 10.0% | validacion: 16.7%
+TOTAL: 59.1 min
