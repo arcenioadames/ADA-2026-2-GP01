@@ -71,12 +71,8 @@ def backtracking(modelo, ev, poda=True, cota="resolubles"):
 # ----------------------------------------------------------------------
 # ALGORITMO 2 - Eliminacion sucesiva (+ variante temperatura: pasar nt=3 al modelo)
 # ----------------------------------------------------------------------
+
 def eliminacion_sucesiva(ev, candidatos, n, n0, rng, perm=None):
-    """R = floor(log2 |C|) rondas. Ronda r: evalua los c_r candidatos sobre las
-    primeras n_r = min(n0*2^r, n) instancias de una permutacion fija (muestras
-    anidadas), conserva la mitad mejor (ceil) -y en la ultima ronda solo 1-.
-    Desempate ALEATORIO (con n0 pequeno casi todos puntuan 0).
-    Consumo contado como c_r*n_r por ronda (sin reutilizar respuestas previas)."""
     C = len(candidatos)
     perm = rng.permutation(n) if perm is None else perm
     R = int(math.floor(math.log2(C)))
@@ -84,21 +80,40 @@ def eliminacion_sucesiva(ev, candidatos, n, n0, rng, perm=None):
     for r in range(R):
         nr = min(n0 * 2 ** r, n)
         sc = ev.consulta_lote(cand, perm[:nr])
-        orden = np.lexsort((rng.random(len(cand)), -sc))     # mejor primero
+        orden = np.lexsort((rng.random(len(cand)), -sc))
         keep = 1 if r == R - 1 else math.ceil(len(cand) / 2)
         cand = cand[orden[:keep]]
-    return int(cand[0])
+
+    # Regla 1: mejora local de 1 ranura sobre las n instancias
+    mejor = int(cand[0])
+    todas = np.arange(n)
+    mejor_sc = ev.consulta(mejor, todas)
+    k, S = 8, 5
+    t, rem = divmod(mejor, k ** S)
+    cfg = []
+    for p in range(S - 1, -1, -1):
+        d, rem = divmod(rem, k ** p)
+        cfg.append(d)
+    while True:
+        mejoro = False
+        for s in range(S):
+            for o in range(k):
+                if o == cfg[s]:
+                    continue
+                c2 = cfg.copy(); c2[s] = o
+                plano = t * (k ** S) + sum(c2[i] * (k ** (S - 1 - i)) for i in range(S))
+                sc = ev.consulta(plano, todas)
+                if sc > mejor_sc:
+                    cfg, mejor, mejor_sc, mejoro = c2, plano, sc, True
+        if not mejoro:
+            break
+    return mejor
 
 
 # ----------------------------------------------------------------------
 # ALGORITMO 3 - Busqueda local por coordenadas (+ variante recocido simulado)
 # ----------------------------------------------------------------------
 def coordenadas(modelo, ev, n0, rng, inicio=None, max_pasadas=50, t=0, perm=None):
-    """Fija 4 ranuras y barre las k opciones de la quinta; pasa a la siguiente.
-    Solo acepta MEJORA ESTRICTA -> con muestra fija de n0 instancias el puntaje
-    es entero en [0,n0], asi que hay a lo sumo n0 mejoras: I <= n0+1 pasadas.
-    Cuesta (k-1) evaluaciones por ranura (la opcion actual ya esta evaluada).
-    Devuelve (digitos, puntaje_en_muestra, pasadas)."""
     S, k = modelo.S, modelo.k
     idx = (rng.permutation(modelo.n) if perm is None else perm)[:n0]
     cfg = list(rng.integers(0, k, S)) if inicio is None else list(inicio)
@@ -118,6 +133,20 @@ def coordenadas(modelo, ev, n0, rng, inicio=None, max_pasadas=50, t=0, perm=None
                     mejor_o, mejor_sc = o, sc
             if mejor_sc > score:
                 cfg[s], score, mejoro = mejor_o, mejor_sc, True
+
+        # Regla 1: al terminar la pasada prueba un indice nuevo en cualquier ranura
+        mejor_global = (score, None)
+        for s in range(S):
+            for o in range(k):
+                if o == cfg[s]:
+                    continue
+                c2 = cfg.copy(); c2[s] = o
+                sc = ev.consulta(modelo.plano(c2, t), idx)
+                if sc > mejor_global[0]:
+                    mejor_global = (sc, c2)
+        if mejor_global[1] is not None:
+            cfg, score, mejoro = mejor_global[1], mejor_global[0], True
+
         if not mejoro:
             break
     return tuple(cfg), score, pasadas
