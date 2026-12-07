@@ -1,5 +1,7 @@
 # Corrida REAL con el oraculo del curso (Qwen/Qwen3-1.7B, Colab T4 GPU, VRAM 3.44 GB)
-# Comando: correr_real.correr(oraculo, busqueda, perfil="rapido", grupo="G01", semana=11)
+# Comando: correr_real.correr(oraculo, busqueda, perfil="rapido", grupo="G01", semana=3)
+# NOTA: la corrida se ejecuto con semana=3 (valor por defecto); el entrega.json final se corrigio
+#       a mano a semana=11. La configuracion ganadora no cambia con ese campo.
 # Datos: 450 instancias, 100 de busqueda (2.5 restr/inst), 87 de validacion (2.4 restr/inst), 263 descartadas
 # Semilla = 0. Salida transcrita de la consola de Colab.
 
