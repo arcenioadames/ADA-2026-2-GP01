@@ -1,0 +1,6 @@
+consumo medido == formula en todos los tamanos: True
+pendiente tiempo ~ T(|C|): 0.964
+{'n0': 1, 'consumo': 280376, 'aciertos_medios': np.float64(19.54), 'P_optimo': np.float64(0.57), 'mejor': np.int64(21), 'optimo': np.int64(21)}
+{'n0': 2, 'consumo': 495416, 'aciertos_medios': np.float64(20.1), 'P_optimo': np.float64(0.71), 'mejor': np.int64(21), 'optimo': np.int64(21)}
+{'n0': 4, 'consumo': 859960, 'aciertos_medios': np.float64(20.52), 'P_optimo': np.float64(0.85), 'mejor': np.int64(21), 'optimo': np.int64(21)}
+{'n0': 8, 'consumo': 1457976, 'aciertos_medios': np.float64(20.88), 'P_optimo': np.float64(0.94), 'mejor': np.int64(21), 'optimo': np.int64(21)}

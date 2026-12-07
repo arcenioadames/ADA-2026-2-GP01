@@ -1,0 +1,17 @@
+OK    SH formula 32768, n0=1, n=100 -> 280376 280376
+OK    SH formula 98304, n0=1, n=100 -> 841428 841428
+OK    SH formula ideal (sin tope) 32768,n0=2 -> 983040 
+OK    SH medido (contador) = 280376 280376
+OK    SH con temperatura: |C|=98304, medido = 841428 (98304, 841428)
+OK    Backtracking(cota=resolubles) halla el optimo exacto 21/21 {'nodos': 6, 'cotas': 40, 'hojas': 1}
+OK    Backtracking(cota=estructura) halla el optimo exacto 21/21 {'nodos': 13243, 'cotas': 30832, 'hojas': 9389}
+OK    Sin poda: hojas = |C| y consultas = |C|*n (peor caso) ({'nodos': 37449, 'cotas': 37448, 'hojas': 32768}, 3276800)
+OK    Nodos del arbol completo = sum k^l 37449
+OK    Backtracking = fuerza bruta en k=2 (|C|=32) 
+OK    Backtracking = fuerza bruta en k=3 (|C|=243) 
+OK    Backtracking = fuerza bruta en k=4 (|C|=1024) 
+OK    Contraejemplo propio: desde (A1,B1) [=(0,0)] la busqueda local se queda en 1 (optimo=2 en (A3,B3)) ((0, 0), 1)
+OK    Recocido desde (A1,B1) llega al optimo (A3,B3)=2 en la mayoria de 100 semillas (60 evaluaciones) 82/100
+OK    Coordenadas: I <= n0+1 y consumo = (1 + I*S*(k-1))*n0 como maximo (3, 10600)
+
+TODOS LOS CONTROLES OK

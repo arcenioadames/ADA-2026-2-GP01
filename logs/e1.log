@@ -1,0 +1,5 @@
+sin_poda | pendiente consultas~|C|: 1.000 | pendiente tiempo~|C|: 0.948 | hojas/|C| (k=8): 1.0000
+cota_estructura | pendiente consultas~|C|: 0.858 | pendiente tiempo~|C|: 0.824 | hojas/|C| (k=8): 0.2865
+cota_resolubles | pendiente consultas~|C|: -0.000 | pendiente tiempo~|C|: 0.137 | hojas/|C| (k=8): 0.0000
+sin_poda | pendiente tiempo~n: 0.605
+cota_estructura | pendiente tiempo~n: 0.548
