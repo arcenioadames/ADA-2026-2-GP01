@@ -71,14 +71,14 @@ def backtracking(modelo, ev, poda=True, cota="resolubles"):
 # ----------------------------------------------------------------------
 # ALGORITMO 2 - Eliminacion sucesiva (+ variante temperatura: pasar nt=3 al modelo)
 # ----------------------------------------------------------------------
-def eliminacion_sucesiva(ev, candidatos, n, n0, rng):
+def eliminacion_sucesiva(ev, candidatos, n, n0, rng, perm=None):
     """R = floor(log2 |C|) rondas. Ronda r: evalua los c_r candidatos sobre las
     primeras n_r = min(n0*2^r, n) instancias de una permutacion fija (muestras
     anidadas), conserva la mitad mejor (ceil) -y en la ultima ronda solo 1-.
     Desempate ALEATORIO (con n0 pequeno casi todos puntuan 0).
     Consumo contado como c_r*n_r por ronda (sin reutilizar respuestas previas)."""
     C = len(candidatos)
-    perm = rng.permutation(n)
+    perm = rng.permutation(n) if perm is None else perm
     R = int(math.floor(math.log2(C)))
     cand = np.asarray(candidatos)
     for r in range(R):
@@ -93,14 +93,14 @@ def eliminacion_sucesiva(ev, candidatos, n, n0, rng):
 # ----------------------------------------------------------------------
 # ALGORITMO 3 - Busqueda local por coordenadas (+ variante recocido simulado)
 # ----------------------------------------------------------------------
-def coordenadas(modelo, ev, n0, rng, inicio=None, max_pasadas=50, t=0):
+def coordenadas(modelo, ev, n0, rng, inicio=None, max_pasadas=50, t=0, perm=None):
     """Fija 4 ranuras y barre las k opciones de la quinta; pasa a la siguiente.
     Solo acepta MEJORA ESTRICTA -> con muestra fija de n0 instancias el puntaje
     es entero en [0,n0], asi que hay a lo sumo n0 mejoras: I <= n0+1 pasadas.
     Cuesta (k-1) evaluaciones por ranura (la opcion actual ya esta evaluada).
     Devuelve (digitos, puntaje_en_muestra, pasadas)."""
     S, k = modelo.S, modelo.k
-    idx = rng.permutation(modelo.n)[:n0]
+    idx = (rng.permutation(modelo.n) if perm is None else perm)[:n0]
     cfg = list(rng.integers(0, k, S)) if inicio is None else list(inicio)
     score = ev.consulta(modelo.plano(cfg, t), idx)
     pasadas = 0
@@ -123,12 +123,12 @@ def coordenadas(modelo, ev, n0, rng, inicio=None, max_pasadas=50, t=0):
     return tuple(cfg), score, pasadas
 
 
-def recocido(modelo, ev, n0, presupuesto, rng, T0=2.0, Tf=0.05, t=0, inicio=None):
+def recocido(modelo, ev, n0, presupuesto, rng, T0=2.0, Tf=0.05, t=0, inicio=None, perm=None):
     """Variante metaheuristica. Vecino: cambia UNA ranura a otra opcion al azar.
     Acepta empeoramientos con prob. exp(delta/T); enfriamiento geometrico T0->Tf.
     presupuesto = consultas totales (cada evaluacion cuesta n0)."""
     S, k = modelo.S, modelo.k
-    idx = rng.permutation(modelo.n)[:n0]
+    idx = (rng.permutation(modelo.n) if perm is None else perm)[:n0]
     evals = max(1, presupuesto // n0)
     cfg = list(rng.integers(0, k, S)) if inicio is None else list(inicio)
     score = ev.consulta(modelo.plano(cfg, t), idx)
@@ -152,27 +152,44 @@ def recocido(modelo, ev, n0, presupuesto, rng, T0=2.0, Tf=0.05, t=0, inicio=None
 # ----------------------------------------------------------------------
 # ALGORITMO 4 - Reparto uniforme (+ variante UCB1)
 # ----------------------------------------------------------------------
-def uniforme(ev, C, n, B, rng, cand=None):
+def uniforme(ev, C, n, B, rng, cand=None, perm=None):
     """m = floor(B/|C|) instancias (tope n) para CADA configuracion; gana la de
     mas aciertos (desempate aleatorio). T = O(|C|*m)."""
     planos = np.arange(C) if cand is None else np.asarray(cand)
     m = min(B // C, n)
     if m == 0:
         return int(planos[rng.integers(C)])
-    perm = rng.permutation(n)
+    perm = rng.permutation(n) if perm is None else perm
     sc = ev.consulta_lote(planos, perm[:m])
     return int(planos[np.lexsort((rng.random(C), -sc))[0]])
 
 
-def ucb1(ev, C, n, B, rng, lote=512, cand=None):
+def ucb1(ev, C, n, B, rng, lote=512, cand=None, perm=None, paso=1):
     """UCB1 por lotes (se recalcula el indice cada 'lote' tiradas; lote=1 es el
     UCB1 clasico). Inicializacion: 1 tirada por brazo (|C| consultas). Una 'tirada'
     del brazo j evalua la config j en su siguiente instancia (sin reemplazo, tope n).
     Recomendacion final: el brazo mas tirado."""
     planos = np.arange(C) if cand is None else np.asarray(cand)
-    if B < C:
+    if B < C * paso:
         return int(planos[rng.integers(C)])
-    perm = rng.permutation(n)
+    perm = rng.permutation(n) if perm is None else perm
+    if paso > 1:                       # UCB1 clasico sobre BLOQUES de 'paso' instancias
+        P = math.ceil(n / paso)        # tiradas maximas por brazo
+        pulls = np.zeros(C); succ = np.zeros(C)
+        def tirar_bloque(j):
+            cols = perm[int(pulls[j]) * paso:(int(pulls[j]) + 1) * paso]
+            succ[j] += ev.consulta(planos[j], cols) / len(cols)   # recompensa en [0,1]
+            pulls[j] += 1
+            return len(cols)
+        gastado = sum(tirar_bloque(j) for j in range(C))
+        t = C
+        while gastado < B:
+            ind = succ / pulls + np.sqrt(2 * math.log(t) / pulls)
+            ind[pulls >= P] = -np.inf
+            if not np.isfinite(ind).any():
+                break
+            gastado += tirar_bloque(int(np.argmax(ind))); t += 1
+        return int(planos[np.lexsort((succ / pulls, pulls))[-1]])
     pulls = np.ones(C, dtype=np.int64)
     succ = ev.tirar(planos, np.full(C, perm[0]))
     gastado, t = C, C
